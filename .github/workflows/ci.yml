@@ -26,6 +26,8 @@ jobs:
           gradle-version: "8.14.3"
       - name: Build and test (unit, API, PostgreSQL and OpenFGA via Testcontainers)
         run: ../.github/run.sh gradle --no-daemon build
+      - name: Annotation lab — generated numbers match the held-out lock, README and dashboard data
+        run: ../.github/run.sh gradle --no-daemon :lab:run --args=check
       - uses: actions/upload-artifact@v4
         if: failure()
         with:

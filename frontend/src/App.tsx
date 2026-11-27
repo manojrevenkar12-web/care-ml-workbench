@@ -13,6 +13,8 @@ import { Callback, Login } from "./pages/Login";
 import { Overview } from "./pages/Overview";
 import { Playground } from "./pages/Playground";
 import { Training } from "./pages/Training";
+import { LabPage } from "./features/lab/LabPage";
+import { TaskTypesPage } from "./features/tasktypes/TaskTypesPage";
 
 export function App() {
   return (
@@ -81,11 +83,13 @@ function Shell() {
           {can.annotator && link("annotate", "Annotate", stats.data?.tasks_open)}
           {can.reviewer && link("review", "Review", stats.data?.needs_review)}
           {link("explore", "Explore data")}
+          {link("task-types", "Task types")}
           <div className="nav-group">Models</div>
           {link("datasets", "Datasets")}
           {link("training", "Training")}
           {link("evaluate", "Evaluation")}
           {link("playground", "Playground")}
+          {link("lab", "Annotation lab")}
           {can.admin && <><div className="nav-group">Governance</div>{link("audit", "Audit log")}</>}
         </nav>
         <div className="rail-foot">
@@ -105,6 +109,8 @@ function Shell() {
           <Route path="evaluate" element={<Evaluate project={project} />} />
           <Route path="playground" element={<Playground project={project} />} />
           <Route path="audit" element={<Audit project={project} />} />
+          <Route path="task-types" element={<TaskTypesPage />} />
+          <Route path="lab" element={<LabPage />} />
           <Route path="*" element={<Navigate to="overview" replace />} />
         </Routes>
       </main>

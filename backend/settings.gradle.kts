@@ -11,4 +11,4 @@ dependencyResolutionManagement {
     repositories { mavenCentral() }
 }
 
-include("core", "etl", "api")
+include("core", "etl", "api", "lab")

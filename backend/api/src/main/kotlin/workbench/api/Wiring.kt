@@ -91,7 +91,7 @@ object Wiring {
             else -> null
         }
         val audit = AuditLog(store.audit)
-        val wb = Workbench(store, authz, audit, vault, runner, artifacts.resolve("datasets"), ::loadTagger)
+        val wb = Workbench(store, authz, audit, vault, runner, artifacts.resolve("datasets"), ::loadTagger, processingRegion = cfg.region)
         if (freshDemo) {
             // the demo team works through the service with local grants (identical to the OpenFGA tuples)
             val demoWb = Workbench(store, local, audit, vault, null, artifacts.resolve("datasets"), ::loadTagger)

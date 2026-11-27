@@ -77,6 +77,34 @@ class EntityTagger(val name: String, private val labels: List<String>, private v
 
     fun predict(text: String): List<EntitySpan> = spans(predictTokens(text))
 
+    /**
+     * Per-token confidence: the score gap between the best and the second-best tag. A small gap
+     * means the model nearly chose differently, so the item is worth a human's time (active
+     * learning) and a suggestion built on it deserves less trust.
+     */
+    fun margins(text: String): List<Double> {
+        val toks = Features.tokens(text)
+        return toks.indices.map { i ->
+            val active = Features.of(toks, i).map { Features.hash(it, buckets) }
+            var best = Double.NEGATIVE_INFINITY
+            var second = Double.NEGATIVE_INFINITY
+            for (l in labels.indices) {
+                var s = intercept[l].toDouble()
+                val base = l * buckets
+                for (f in active) s += weights[base + f]
+                if (s > best) { second = best; best = s } else if (s > second) second = s
+            }
+            if (second == Double.NEGATIVE_INFINITY) Double.POSITIVE_INFINITY else best - second
+        }
+    }
+
+    /** The item's weakest point: the mean of its three smallest token margins (lower = less sure). */
+    fun itemMargin(text: String): Double {
+        val m = margins(text).sorted()
+        if (m.isEmpty()) return Double.POSITIVE_INFINITY
+        return m.take(3).average()
+    }
+
     companion object {
         /** BIO tags to spans; an I- tag without a matching B- starts a new span. */
         fun spans(tagged: List<Pair<Features.Token, String>>): List<EntitySpan> {

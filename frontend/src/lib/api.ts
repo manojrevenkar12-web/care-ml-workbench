@@ -1,5 +1,5 @@
 import type {
-  Annotation, AuditPage, Comparison, EntityEval, ExploreRow, Job, LabelInfo, Me, Model, Snapshot, Span, Stats, TaskView,
+  Annotation, AuditPage, Comparison, EntityEval, ExploreRow, Job, LabelInfo, Me, Model, Snapshot, Span, Stats, TaskTypeSpec, TaskView,
 } from "./types";
 import { getToken } from "./auth";
 
@@ -27,6 +27,7 @@ const qs = (o: Record<string, string | number | undefined | null>) =>
 export const api = {
   me: () => call<Me>("GET", "/api/me"),
   labels: () => call<LabelInfo[]>("GET", "/api/labels"),
+  taskTypes: () => call<TaskTypeSpec[]>("GET", "/api/task-types"),
   stats: (p: string) => call<Stats>("GET", `/api/projects/${p}/stats`),
   nextTask: (p: string, kind: "ANNOTATE" | "REVIEW") => call<TaskView | null>("POST", `/api/projects/${p}/tasks/next?kind=${kind}`),
   submit: (task: string, transcript: string, entities: Span[], seconds: number) =>

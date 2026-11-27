@@ -91,6 +91,8 @@ class Workbench(
     private val ids: (String) -> String = { prefix -> prefix + "_" + UUID.randomUUID().toString().replace("-", "").take(16) },
     private val assignment: Assignment = Assignment(),
     private val lease: Duration = Duration.ofMinutes(20),
+    /** The region this deployment processes; when set, training checks the snapshot's residency first. */
+    private val processingRegion: workbench.phi.Region? = null,
 ) {
     private val detector = PhiDetector()
     private val taggers = ConcurrentHashMap<String, EntityTagger>()
@@ -223,6 +225,13 @@ class Workbench(
         val allowed = setOf("epochs", "c", "buckets")
         params.keys.firstOrNull { it !in allowed }?.let { throw Invalid("unknown parameter '$it' (allowed: ${allowed.joinToString()})") }
         params.forEach { (k, v) -> if (!Regex("[0-9.]{1,12}").matches(v)) throw Invalid("parameter $k must be a number") }
+        processingRegion?.let { region ->
+            try {
+                workbench.training.TrainingResidency.check(setOf(p.tenant), store.tenants().associateBy { it.tenant }, region)
+            } catch (e: workbench.phi.ResidencyViolation) {
+                throw Invalid(e.message ?: "this snapshot may not be trained in this deployment")
+            }
+        }
         val job = TrainingJob(ids("job"), p.id, snap.id, snap.manifestSha256, model, params, JobStatus.QUEUED, user, clock())
         store.putJob(job)
         val dataset = exportDir.resolve("${snap.id}.jsonl")

@@ -101,3 +101,17 @@ test("people only see what their role allows", async ({ page }) => {
   await signIn(page, "sam"); // admin of the other tenant
   await expect(page.getByRole("combobox")).not.toContainText("Pflegedokumentation Nord");
 });
+
+test("the task-type registry and the annotation lab are served to the team", async ({ page }) => {
+  await signIn(page, "olivia");
+  await page.getByRole("link", { name: "Task types" }).click();
+  await expect(page.getByRole("heading", { name: "Task types" })).toBeVisible();
+  await page.getByRole("button", { name: /ML issue triage/ }).click();
+  await expect(page.getByRole("heading", { name: "ML issue triage" })).toBeVisible();
+  await page.keyboard.press("2");
+  await expect(page.getByRole("radio", { name: /missed care information/ })).toHaveAttribute("aria-checked", "true");
+
+  await page.getByRole("link", { name: "Annotation lab" }).click();
+  await expect(page.getByText("Working days to learn the new vocabulary")).toBeVisible();
+  await expect(page.getByRole("img", { name: /Recall on the new vocabulary/ })).toBeVisible();
+});

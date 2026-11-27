@@ -70,6 +70,8 @@ import java.util.Date
 import java.util.UUID
 import java.util.concurrent.TimeUnit
 
+private val taskTypes = workbench.tasks.TaskTypeRegistry()
+
 private fun errorBody(code: String, message: String?, extra: Map<String, JsonElement> = emptyMap()) =
     JsonObject(mapOf("error" to JsonPrimitive(code), "message" to JsonPrimitive(message ?: code)) + extra)
 
@@ -197,6 +199,23 @@ private fun Route.api(wb: workbench.service.Workbench, onSubmit: () -> Unit, onR
     }
     get("/labels") {
         call.respond(JsonArray(Label.entries.map { buildJsonObject { put("name", it.name); put("hotkey", it.hotkey.toString()); put("description", it.description) } }))
+    }
+    // the task-type registry: the UI renders any registered type from its spec alone
+    get("/task-types") {
+        call.respond(JsonArray(taskTypes.specs().map { s ->
+            buildJsonObject {
+                put("key", s.key)
+                put("id", s.id)
+                put("version", s.version)
+                put("title", s.title)
+                put("instructions", s.instructions)
+                put("answer", s.answer.name)
+                put("agreement", s.agreement.name)
+                put("doubleAnnotationRate", s.doubleAnnotationRate)
+                put("allowsNote", s.allowsNote)
+                put("choices", JsonArray(s.choices.map { c -> buildJsonObject { put("key", c.key); put("title", c.title); put("hotkey", c.hotkey.toString()) } }))
+            }
+        }))
     }
 
     route("/projects/{project}") {

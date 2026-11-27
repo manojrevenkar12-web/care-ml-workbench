@@ -59,6 +59,16 @@ class ApiTest {
     }
 
     @Test
+    fun `the task-type registry is served for the UI to render`() = withApp {
+        val t = token("anna")
+        val r = client.get("/api/task-types") { header(HttpHeaders.Authorization, "Bearer $t") }
+        assertEquals(HttpStatusCode.OK, r.status)
+        val types = Json.parseToJsonElement(r.bodyAsText()).jsonArray.map { it.jsonObject }
+        assertEquals(listOf("care-entities@1", "transcript-correction@1", "dictation-intent@1", "model-preference@1", "ml-issue@1"), types.map { it["key"]!!.jsonPrimitive.content })
+        assertTrue(types.first { it["key"]!!.jsonPrimitive.content == "ml-issue@1" }["choices"]!!.jsonArray.size >= 5)
+    }
+
+    @Test
     fun `roles, PHI rules and errors map to the right status codes`() = withApp {
         val anna = token("anna")
         assertEquals(HttpStatusCode.Forbidden, client.post("/api/projects/nord-doku/tasks/next?kind=REVIEW") { header(HttpHeaders.Authorization, "Bearer $anna") }.status)
